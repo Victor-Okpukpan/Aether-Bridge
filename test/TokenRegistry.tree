@@ -1,0 +1,48 @@
+TokenRegistryTest
+├── registerToken(sourceToken, destToken)
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   └── when caller is the owner
+│       ├── when sourceToken is already registered
+│       │   └── it should revert with TokenAlreadyRegistered
+│       └── when sourceToken is not yet registered
+│           ├── it should mark the token as supported
+│           ├── it should record the destination token mapping
+│           ├── it should append sourceToken to the registered list
+│           └── it should emit TokenRegistered
+│
+├── removeToken(sourceToken)
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   └── when caller is the owner
+│       ├── when sourceToken is not registered
+│       │   └── it should revert with TokenNotRegistered
+│       └── when sourceToken is registered
+│           ├── it should mark the token as unsupported
+│           ├── it should clear the destination token mapping
+│           ├── it should remove sourceToken from the registered list (swap-and-pop)
+│           └── it should emit TokenRemoved
+│
+├── isSupported(sourceToken)
+│   ├── when token is not registered
+│   │   └── it should return false
+│   ├── when token is registered
+│   │   └── it should return true
+│   └── when token was registered then removed
+│       └── it should return false
+│
+├── getDestToken(sourceToken)
+│   ├── when token is not registered
+│   │   └── it should revert with TokenNotRegistered
+│   └── when token is registered
+│       ├── it should return the mapped destination address
+│       └── given sourceToken is address(0) (native ETH sentinel)
+│           └── it should return the mapped destination address (may also be address(0))
+│
+└── registeredTokens()
+    ├── when no tokens are registered
+    │   └── it should return an empty array
+    ├── when tokens are registered
+    │   └── it should return all source token addresses
+    └── after a token is removed
+        └── it should exclude the removed token and keep the rest intact

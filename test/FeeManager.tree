@@ -1,0 +1,48 @@
+FeeManager
+├── constructor
+│   ├── when treasury_ is address(0)
+│   │   └── it should revert with FeeManager__ZeroAddress
+│   └── when treasury_ is non-zero
+│       ├── it should set treasury
+│       ├── it should set feeRateBps to 5
+│       ├── it should set lpShareBps to 8_000
+│       ├── it should set protocolShareBps to 2_000
+│       └── it should set owner
+├── calculateFee
+│   ├── when amount is 0
+│   │   └── it should return (0, 0)
+│   ├── when feeRateBps is 0
+│   │   └── it should return (0, 0)
+│   ├── when lpShareBps is 10_000
+│   │   └── it should return (totalFee, 0)
+│   ├── when lpShareBps is 0
+│   │   └── it should return (0, totalFee)
+│   └── given default params and amount = 1_000_000e18
+│       ├── it should return lpFee = 400e18
+│       ├── it should return protocolFee = 100e18
+│       └── it should not lose dust (lpFee + protocolFee == totalFee)
+├── setFeeRate
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when newFeeRateBps > MAX_FEE_BPS
+│   │   └── it should revert with FeeManager__FeeRateTooHigh
+│   └── when caller is owner and rate is valid
+│       ├── it should update feeRateBps
+│       └── it should emit FeeRateUpdated(previousRate, newRate)
+├── setLpShare
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when newLpShareBps > BPS_DENOMINATOR
+│   │   └── it should revert with FeeManager__InvalidLpShare
+│   └── when caller is owner and share is valid
+│       ├── it should update lpShareBps
+│       ├── it should update protocolShareBps (complement)
+│       └── it should emit LpShareUpdated(previousShare, newShare)
+└── setTreasury
+    ├── when caller is not the owner
+    │   └── it should revert
+    ├── when newTreasury is address(0)
+    │   └── it should revert with FeeManager__ZeroAddress
+    └── when caller is owner and newTreasury is valid
+        ├── it should update treasury
+        └── it should emit TreasuryUpdated(previousTreasury, newTreasury)

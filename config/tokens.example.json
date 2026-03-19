@@ -1,0 +1,23 @@
+[
+  {
+    "destToken":  "0x0000000000000000000000000000000000000000",
+    "lpDecimals": 18,
+    "lpName":     "Aether ETH LP",
+    "lpSymbol":   "aETH-LP",
+    "sourceToken":"0x0000000000000000000000000000000000000000"
+  },
+  {
+    "destToken":  "<DEST_CHAIN_USDC_ADDRESS>",
+    "lpDecimals": 6,
+    "lpName":     "Aether USDC LP",
+    "lpSymbol":   "aUSDC-LP",
+    "sourceToken":"<SOURCE_CHAIN_USDC_ADDRESS>"
+  },
+  {
+    "destToken":  "<DEST_CHAIN_WBTC_ADDRESS>",
+    "lpDecimals": 8,
+    "lpName":     "Aether WBTC LP",
+    "lpSymbol":   "aWBTC-LP",
+    "sourceToken":"<SOURCE_CHAIN_WBTC_ADDRESS>"
+  }
+]

@@ -1,0 +1,62 @@
+SourceBridge
+├── constructor
+│   ├── when tokenRegistry_ is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   ├── when feeManager_ is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   └── when all params are valid
+│       ├── it should set TOKEN_REGISTRY as immutable
+│       ├── it should set FEE_MANAGER as immutable
+│       ├── it should set owner
+│       └── it should start with nonce == 0
+├── depositETH
+│   ├── when contract is paused
+│   │   └── it should revert with EnforcedPause
+│   ├── when recipient is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   ├── when msg.value is 0
+│   │   └── it should revert with SourceBridge__ZeroAmount
+│   ├── when ETH (address(0)) is not in TokenRegistry
+│   │   └── it should revert with SourceBridge__TokenNotSupported
+│   └── given ETH is supported
+│       ├── it should increment nonce by 1
+│       ├── it should lock ETH in the contract
+│       └── it should emit DepositInitiated with correct fields
+├── depositToken
+│   ├── when contract is paused
+│   │   └── it should revert with EnforcedPause
+│   ├── when token is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   ├── when recipient is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   ├── when amount is 0
+│   │   └── it should revert with SourceBridge__ZeroAmount
+│   ├── when token is not in TokenRegistry
+│   │   └── it should revert with SourceBridge__TokenNotSupported
+│   └── given token is supported and allowance is sufficient
+│       ├── it should increment nonce by 1
+│       ├── it should transfer tokens into the contract
+│       └── it should emit DepositInitiated with correct fields
+├── pause / unpause
+│   ├── when caller is not the owner
+│   │   └── it should revert on pause
+│   ├── when caller is not the owner
+│   │   └── it should revert on unpause
+│   └── when caller is owner
+│       ├── pause should emit Paused
+│       └── unpause should emit Unpaused and re-enable deposits
+├── recoverFunds
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when to is address(0)
+│   │   └── it should revert with SourceBridge__ZeroAddress
+│   ├── when amount is 0
+│   │   └── it should revert with SourceBridge__ZeroAmount
+│   ├── given token is address(0) (native ETH)
+│   │   ├── it should transfer ETH to `to`
+│   │   └── it should emit FundsRecovered
+│   └── given token is an ERC-20
+│       ├── it should transfer tokens to `to`
+│       └── it should emit FundsRecovered
+└── nonce ordering
+    └── each sequential deposit should produce a strictly increasing nonce

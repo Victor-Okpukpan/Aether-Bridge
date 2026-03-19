@@ -1,0 +1,45 @@
+DestinationBridge
+├── constructor
+│   ├── when tokenRegistry_ is address(0)
+│   │   └── it should revert with DestinationBridge__ZeroAddress
+│   ├── when liquidityPool_ is address(0)
+│   │   └── it should revert with DestinationBridge__ZeroAddress
+│   ├── when relayer_ is address(0)
+│   │   └── it should revert with DestinationBridge__ZeroAddress
+│   └── when all params are valid
+│       ├── it should set TOKEN_REGISTRY as immutable
+│       ├── it should set LIQUIDITY_POOL as immutable
+│       ├── it should set relayer
+│       ├── it should set owner
+│       └── it should emit RelayerUpdated(address(0), relayer_)
+├── relay
+│   ├── when caller is not the relayer
+│   │   └── it should revert with DestinationBridge__NotRelayer
+│   ├── when recipient is address(0)
+│   │   └── it should revert with DestinationBridge__ZeroAddress
+│   ├── when amount is 0
+│   │   └── it should revert with DestinationBridge__ZeroAmount
+│   ├── when nonce has already been processed
+│   │   └── it should revert with DestinationBridge__NonceAlreadyProcessed
+│   ├── when sourceToken is not in TokenRegistry
+│   │   └── it should revert (TokenRegistry__TokenNotRegistered bubbles up)
+│   └── given all checks pass
+│       ├── it should mark the nonce as processed before any external call
+│       ├── it should resolve destToken via TOKEN_REGISTRY.getDestToken
+│       ├── it should call LIQUIDITY_POOL.release with (destToken, recipient, amount)
+│       └── it should emit RelayCompleted(destToken, recipient, nonce, amount, sourceTxHash)
+├── setRelayer
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when newRelayer is address(0)
+│   │   └── it should revert with DestinationBridge__ZeroAddress
+│   └── when caller is owner and newRelayer is valid
+│       ├── it should update relayer
+│       └── it should emit RelayerUpdated(previousRelayer, newRelayer)
+├── isProcessed
+│   ├── when nonce has not been relayed
+│   │   └── it should return false
+│   └── when nonce has been relayed
+│       └── it should return true
+└── nonce uniqueness invariant
+    └── the same nonce must never be accepted twice regardless of other params

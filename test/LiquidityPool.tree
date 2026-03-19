@@ -1,0 +1,108 @@
+LiquidityPool
+├── constructor
+│   ├── when feeManager_ is address(0)
+│   │   └── it should revert with LiquidityPool__ZeroAddress
+│   ├── when bridge_ is address(0)
+│   │   └── it should revert with LiquidityPool__ZeroAddress
+│   └── when all params are valid
+│       ├── it should set FEE_MANAGER as immutable
+│       ├── it should set bridge
+│       ├── it should set owner
+│       └── it should emit BridgeUpdated(address(0), bridge_)
+├── registerToken
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when token is already registered
+│   │   └── it should revert with LiquidityPool__PoolAlreadyRegistered
+│   └── given owner and unregistered token
+│       ├── it should deploy an AetherLPToken with this contract as minter
+│       ├── it should use ETH_SENTINEL as underlyingAsset when token is address(0)
+│       ├── it should record the LP token address
+│       └── it should emit PoolRegistered(token, lpToken)
+├── deposit
+│   ├── when amount is 0
+│   │   └── it should revert with LiquidityPool__ZeroAmount
+│   ├── when token is not registered
+│   │   └── it should revert with LiquidityPool__TokenNotSupported
+│   ├── given native ETH
+│   │   ├── when msg.value != amount
+│   │   │   └── it should revert with LiquidityPool__ETHValueMismatch
+│   │   └── given msg.value == amount
+│   │       ├── given first deposit (totalSupply == 0)
+│   │       │   ├── it should mint shares equal to amount (1:1 bootstrap)
+│   │       │   ├── it should set reserve to amount
+│   │       │   └── it should emit Deposited
+│   │       └── given subsequent deposit
+│   │           ├── it should mint shares proportional to amount * totalSupply / reserve
+│   │           ├── it should increase reserve by amount
+│   │           └── it should emit Deposited
+│   └── given ERC-20
+│       ├── when msg.value != 0
+│       │   └── it should revert with LiquidityPool__ETHValueMismatch
+│       └── given msg.value == 0 and sufficient allowance
+│           ├── given first deposit (totalSupply == 0)
+│           │   ├── it should transfer tokens from depositor to pool
+│           │   ├── it should mint shares equal to amount (1:1 bootstrap)
+│           │   ├── it should set reserve to amount
+│           │   └── it should emit Deposited
+│           └── given subsequent deposit
+│               ├── it should mint shares proportional to amount * totalSupply / reserve
+│               └── it should increase reserve by amount
+├── withdraw
+│   ├── when shares is 0
+│   │   └── it should revert with LiquidityPool__ZeroAmount
+│   ├── when token is not registered
+│   │   └── it should revert with LiquidityPool__TokenNotSupported
+│   ├── when shares > totalSupply
+│   │   └── it should revert with LiquidityPool__InsufficientShares
+│   ├── when computed amount rounds to zero (reserve dust edge case)
+│   │   └── it should revert with LiquidityPool__ZeroAmount
+│   └── given valid shares
+│       ├── it should burn LP tokens from caller
+│       ├── it should decrease reserve by the computed amount
+│       ├── it should transfer the computed amount to caller
+│       └── it should emit Withdrawn
+├── release
+│   ├── when caller is not the bridge
+│   │   └── it should revert with LiquidityPool__NotBridge
+│   ├── when recipient is address(0)
+│   │   └── it should revert with LiquidityPool__ZeroAddress
+│   ├── when grossAmount is 0
+│   │   └── it should revert with LiquidityPool__ZeroAmount
+│   ├── when token is not registered
+│   │   └── it should revert with LiquidityPool__TokenNotSupported
+│   ├── when grossAmount > reserve
+│   │   └── it should revert with LiquidityPool__InsufficientReserve
+│   └── given all checks pass
+│       ├── it should send netAmount to recipient
+│       ├── it should send protocolFee to treasury
+│       ├── it should leave lpFee in the reserve
+│       ├── it should leave totalSupply unchanged
+│       ├── it should raise the exchange rate relative to zero-fee scenario
+│       └── it should emit Released(token, recipient, netAmount, lpFee, protocolFee)
+├── setBridge
+│   ├── when caller is not the owner
+│   │   └── it should revert
+│   ├── when newBridge is address(0)
+│   │   └── it should revert with LiquidityPool__ZeroAddress
+│   └── when caller is owner and newBridge is valid
+│       ├── it should update bridge
+│       └── it should emit BridgeUpdated(previousBridge, newBridge)
+├── lpToken
+│   ├── when token is not registered
+│   │   └── it should return address(0)
+│   └── when token is registered
+│       └── it should return the LP token address
+├── reserve
+│   ├── when token is not registered
+│   │   └── it should return 0
+│   └── when token is registered
+│       └── it should return the tracked reserve
+└── exchangeRate
+    ├── when token is not registered
+    │   └── it should return 0
+    ├── when pool has no LP supply
+    │   └── it should return 0
+    └── given a seeded pool
+        ├── it should return reserve * 1e18 / totalSupply
+        └── after a release, the LP fee causes rate to exceed the no-fee scenario rate

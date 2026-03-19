@@ -1,0 +1,35 @@
+AetherLPToken
+├── constructor
+│   ├── when underlyingAsset_ is address(0)
+│   │   └── it should revert with AetherLPToken__ZeroAddress
+│   ├── when minter_ is address(0)
+│   │   └── it should revert with AetherLPToken__ZeroAddress
+│   └── when all params are valid
+│       ├── it should set name and symbol
+│       ├── it should set underlyingAsset as immutable
+│       ├── it should set minter
+│       ├── it should set owner
+│       ├── it should have zero total supply
+│       └── it should emit MinterUpdated(address(0), minter_)
+├── mint
+│   ├── when caller is not the minter
+│   │   └── it should revert with AetherLPToken__NotMinter
+│   └── when caller is the minter
+│       ├── it should mint tokens to `to`
+│       └── it should increase totalSupply
+├── burn
+│   ├── when caller is not the minter
+│   │   └── it should revert with AetherLPToken__NotMinter
+│   └── when caller is the minter
+│       ├── it should burn tokens from `from`
+│       └── it should decrease totalSupply
+└── setMinter
+    ├── when caller is not the owner
+    │   └── it should revert
+    ├── when newMinter is address(0)
+    │   └── it should revert with AetherLPToken__ZeroAddress
+    └── when caller is owner and newMinter is valid
+        ├── it should update minter
+        ├── it should emit MinterUpdated(oldMinter, newMinter)
+        ├── it should allow the new minter to mint
+        └── it should prevent the old minter from minting
